@@ -14,6 +14,7 @@ let sql = fs.readFileSync(new URL('./schema.sql', import.meta.url),'utf8');
 await db.exec(sql);
 await db.exec(fs.readFileSync(new URL('./002_rapporte.sql', import.meta.url),'utf8'));
 await db.exec(fs.readFileSync(new URL('./003_palf.sql', import.meta.url),'utf8'));
+await db.exec(fs.readFileSync(new URL('./004_wach.sql', import.meta.url),'utf8'));
 await db.exec(`insert into public.mitglieder (email, funktion) values ('kdt@x.ch', 'Kdt')`);
 await db.exec(`grant usage on schema public to authenticated;`);
 let ok=0, fail=0;
@@ -75,6 +76,7 @@ r = await as(Z, ()=>q(`select titel from dienste where id=$1`,[D3])); console.lo
 await as(K, ()=>q(`update dienste set freigeschaltet_bis=$2 where id=$1`,[D3,d(7)]));
 r = await as(Z, ()=>q(`select titel from dienste where id=$1`,[D3])); console.log('Zfhr (nicht Teilnehmer) sieht URE:', r.rows.length, '(erwartet 0)');
 r = await as(F, ()=>q(`select titel from dienste where id=$1`,[D3])); console.log('Four (Teilnehmer) sieht URE:', r.rows.length, '(erwartet 1)');
+await t('anon darf wach() aufrufen', async()=>{ await db.exec('set role anon'); try { const r = await q('select public.wach() as w'); if (r.rows[0].w !== 'ok') throw new Error('nicht ok'); } finally { await db.exec('reset role'); } });
 await t('anon liest nichts', async()=>{ await db.exec('set role anon'); try { await q('select * from todos'); } finally { await db.exec('reset role'); } }, true);
 // Angriffe des Prüfers
 const T5 = (await as(K, ()=>q(`insert into todos(dienst_id,was,funktion,datum) values ($1,'Offen fuer Ord','Four',$2) returning id`,[D2,d(9)]))).rows[0].id;
