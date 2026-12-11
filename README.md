@@ -14,7 +14,7 @@ Statische Seite (GitHub Pages) mit Supabase für Login und Datenbank. Kein Build
 ## Einrichten (einmal)
 1. supabase.com: neues Projekt, Region **Zürich** (falls angeboten, sonst Frankfurt).
 2. SQL Editor: `supabase/schema.sql` einfügen, Run.
-   Danach ebenso `supabase/002_rapporte.sql` (Rapporte, Abmachungen, Wappen) und `supabase/003_palf.sql` (LIK, PALF). Danach `supabase/004_wach.sql` (Wach-Abfrage). Weitere Dateien `00N_….sql` immer in der Reihenfolge.
+   Danach ebenso `supabase/002_rapporte.sql` (Rapporte, Abmachungen, Wappen) und `supabase/003_palf.sql` (LIK, PALF). Danach `supabase/004_wach.sql` und `supabase/005_wach_schreiben.sql` (Wach-Abfrage). Weitere Dateien `00N_….sql` immer in der Reihenfolge.
 3. SQL Editor, separat (Adresse nie ins Repository):
    `insert into public.mitglieder (email, funktion) values ('<deine militär-adresse, klein>', 'Kdt');`
 4. Authentication → Sign In / Providers: **Confirm email EIN**, minimale Passwortlänge 8, **Anonymous sign-ins AUS**.
@@ -23,7 +23,8 @@ Statische Seite (GitHub Pages) mit Supabase für Login und Datenbank. Kein Build
 7. Settings → API: Project URL und `anon`-Schlüssel in `config.js` eintragen.
 
 ## Wach halten
-`.github/workflows/wach.yml` fragt die Datenbank jeden Montag und Donnerstag kurz an (Funktion `wach()`, liest keine Daten), damit Supabase das Gratis-Projekt nicht pausiert. Gleichzeitig wird geprüft, ob army.mikesokol.ch und mikesokol.ch erreichbar sind. Schlägt etwas fehl, schickt GitHub eine E-Mail. Von Hand starten: Actions → Wach halten → Run workflow.
+`.github/workflows/wach.yml` fragt die Datenbank täglich an (Funktion `wach()`, schreibt nur die Uhrzeit in die Tabelle `wach_log`), damit Supabase das Gratis-Projekt nicht pausiert. Gleichzeitig wird geprüft, ob army.mikesokol.ch und mikesokol.ch erreichbar sind. Schlägt etwas fehl, schickt GitHub eine E-Mail. Von Hand starten: Actions → Wach halten → Run workflow.
+Warum schreiben: Eine reine Leseabfrage zählt für Supabase nicht als Aktivität (Projekt am 11.12.2026 trotzdem pausiert).
 
 Regeln: Zugang nur auf Einladung (Tabelle `mitglieder`). Keine Befehle, keine klassifizierten Inhalte, keine Personaldaten erfassen.
 Frühere Infoseiten: Git-Verlauf, Commit «Neue Seiten Checklisten und Rapporte».

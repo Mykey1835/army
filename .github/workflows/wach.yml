@@ -1,10 +1,11 @@
-# Hält die Supabase-Datenbank wach (Gratis-Projekte pausieren nach ca. 7 Tagen ohne Anfrage)
+# Hält die Supabase-Datenbank wach (Gratis-Projekte pausieren nach 7 Tagen ohne echte Datenbank-Arbeit;
+# wach() schreibt darum jedes Mal die Uhrzeit in die Tabelle wach_log, supabase/005_wach_schreiben.sql)
 # und prüft, ob die Webseiten erreichbar sind. Schlägt ein Schritt fehl, schickt GitHub eine E-Mail.
 name: Wach halten
 
 on:
   schedule:
-    - cron: '17 5 * * 1,4'   # Montag und Donnerstag, ca. 06:17 / 07:17 Schweizer Zeit
+    - cron: '17 5 * * *'     # täglich, ca. 06:17 / 07:17 Schweizer Zeit (GitHub startet oft Stunden später)
   workflow_dispatch:          # von Hand: Actions → Wach halten → Run workflow
 
 permissions:
@@ -30,8 +31,8 @@ jobs:
           antwort=$(curl -sS -w '\n%{http_code}' -X POST "$SB_URL/rest/v1/rpc/wach" \
             -H "apikey: $SB_KEY" -H "Authorization: Bearer $SB_KEY" -H 'Content-Type: application/json' -d '{}')
           echo "$antwort"
-          if [ "$(echo "$antwort" | head -1)" != '"ok"' ]; then
-            echo "::error::Datenbank antwortet nicht mit ok. Ist das Projekt pausiert (supabase.com → Restore)? Oder fehlt supabase/004_wach.sql?"
+          if [ "$(echo "$antwort" | head -1)" != '"geschrieben"' ]; then
+            echo "::error::Datenbank antwortet nicht mit geschrieben. Ist das Projekt pausiert (supabase.com → Restore)? Oder fehlt supabase/005_wach_schreiben.sql?"
             exit 1
           fi
 
