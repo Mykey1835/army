@@ -23,8 +23,8 @@ Statische Seite (GitHub Pages) mit Supabase für Login und Datenbank. Kein Build
 7. Settings → API: Project URL und `anon`-Schlüssel in `config.js` eintragen.
 
 ## Wach halten
-`.github/workflows/wach.yml` fragt die Datenbank täglich an (Funktion `wach()`, schreibt nur die Uhrzeit in die Tabelle `wach_log`), damit Supabase das Gratis-Projekt nicht pausiert. Gleichzeitig wird geprüft, ob army.mikesokol.ch und mikesokol.ch erreichbar sind. Schlägt etwas fehl, schickt GitHub eine E-Mail. Von Hand starten: Actions → Wach halten → Run workflow.
-Warum schreiben: Eine reine Leseabfrage zählt für Supabase nicht als Aktivität (Projekt am 11.12.2026 trotzdem pausiert).
+`.github/workflows/wach.yml` fragt die Datenbank 4-mal täglich je 5-mal an (Funktion `wach()`, schreibt nur die Uhrzeit in die Tabelle `wach_log`), damit Supabase das Gratis-Projekt nicht pausiert. Gleichzeitig wird geprüft, ob army.mikesokol.ch und mikesokol.ch erreichbar sind. Schlägt etwas fehl, schickt GitHub eine E-Mail. Von Hand starten: Actions → Wach halten → Run workflow.
+Warum schreiben: Eine reine Leseabfrage zählt für Supabase nicht als Aktivität (Projekt am 11.12.2026 trotzdem pausiert). Ein Eintrag pro Tag war zu wenig (Warnung vom 29.12.2026). Kommt wieder eine Warnung: Abo «Pro» prüfen.
 
 Regeln: Zugang nur auf Einladung (Tabelle `mitglieder`). Keine Befehle, keine klassifizierten Inhalte, keine Personaldaten erfassen.
 Frühere Infoseiten: Git-Verlauf, Commit «Neue Seiten Checklisten und Rapporte».
