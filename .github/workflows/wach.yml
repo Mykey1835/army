@@ -1,11 +1,12 @@
 # Hält die Supabase-Datenbank wach (Gratis-Projekte pausieren nach 7 Tagen ohne echte Datenbank-Arbeit;
 # wach() schreibt darum jedes Mal die Uhrzeit in die Tabelle wach_log, supabase/005_wach_schreiben.sql)
-# und prüft, ob die Webseiten erreichbar sind. Schlägt ein Schritt fehl, schickt GitHub eine E-Mail.
+# Einmal pro Tag war zu wenig (neue Warnung am 29.12.2026), darum 4-mal täglich je 5 Einträge.
+# Der Lauf prüft auch, ob die Webseiten erreichbar sind. Schlägt ein Schritt fehl, schickt GitHub eine E-Mail.
 name: Wach halten
 
 on:
   schedule:
-    - cron: '17 5 * * *'     # täglich, ca. 06:17 / 07:17 Schweizer Zeit (GitHub startet oft Stunden später)
+    - cron: '17 5,11,17,23 * * *'   # 4-mal täglich (UTC; GitHub startet oft Stunden später)
   workflow_dispatch:          # von Hand: Actions → Wach halten → Run workflow
 
 permissions:
@@ -28,13 +29,16 @@ jobs:
 
       - name: Datenbank anfragen
         run: |
-          antwort=$(curl -sS -w '\n%{http_code}' -X POST "$SB_URL/rest/v1/rpc/wach" \
-            -H "apikey: $SB_KEY" -H "Authorization: Bearer $SB_KEY" -H 'Content-Type: application/json' -d '{}')
-          echo "$antwort"
-          if [ "$(echo "$antwort" | head -1)" != '"geschrieben"' ]; then
-            echo "::error::Datenbank antwortet nicht mit geschrieben. Ist das Projekt pausiert (supabase.com → Restore)? Oder fehlt supabase/005_wach_schreiben.sql?"
-            exit 1
-          fi
+          for i in 1 2 3 4 5; do
+            antwort=$(curl -sS --max-time 30 -w '\n%{http_code}' -X POST "$SB_URL/rest/v1/rpc/wach" \
+              -H "apikey: $SB_KEY" -H "Authorization: Bearer $SB_KEY" -H 'Content-Type: application/json' -d '{}') || true
+            echo "$i: $antwort"
+            if [ "$(echo "$antwort" | head -1)" != '"geschrieben"' ]; then
+              echo "::error::Datenbank antwortet nicht mit geschrieben. Ist das Projekt pausiert (supabase.com → Restore)? Oder fehlt supabase/005_wach_schreiben.sql?"
+              exit 1
+            fi
+            [ "$i" = 5 ] || sleep 10
+          done
 
       - name: Webseiten erreichbar?
         if: always()
